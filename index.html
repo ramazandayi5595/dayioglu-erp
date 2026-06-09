@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayıoğlu Mobilya - Profesyonel ERP Paneli</title>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-sidebar: #0f172a;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #ea580c;
+            --accent-hover: #c2410c;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 10px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body { display: flex; height: 100vh; background-color: var(--bg-body); color: var(--text-main); overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 280px; background-color: var(--bg-sidebar); color: #fff; display: flex; flex-direction: column; transition: 0.3s; z-index: 50; }
+        .sidebar-header { padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .brand { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 12px; letter-spacing: 0.5px; }
+        .brand span { color: var(--accent); }
+        .menu { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+        .menu-item { padding: 14px 18px; border-radius: var(--radius); cursor: pointer; font-weight: 500; color: #cbd5e1; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+        .menu-item:hover { background-color: rgba(255,255,255,0.05); color: #fff; }
+        .menu-item.active { background-color: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3); }
+        .sidebar-footer { padding: 16px; font-size: 12px; color: #475569; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        /* --- MAIN CONTENT --- */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar { height: 72px; background: var(--bg-card); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--border); }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text-main); }
+        .user-profile { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; }
+        .avatar { width: 36px; height: 36px; background: var(--accent); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        
+        .content { flex: 1; padding: 32px; overflow-y: auto; }
+        .view { display: none; animation: fadeIn 0.3s; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- COMPONENTS --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .card { background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 24px; margin-bottom: 24px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .card-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
+        
+        .stat-card { background: var(--bg-card); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border); border-left: 4px solid var(--accent); box-shadow: var(--shadow); }
+        .stat-title { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px; }
+        .stat-val { font-size: 28px; font-weight: 800; color: var(--text-main); }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 13px; font-weight: 600; color: var(--text-main); }
+        input, select, textarea { padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; color: var(--text-main); transition: 0.2s; background: #f8fafc; width: 100%; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; background: #fff; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1); }
+
+        .btn { padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; transition: 0.2s; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-danger { background: var(--danger); color: #fff; padding: 8px 12px; font-size: 12px; }
+        .btn-success { background: var(--success); color: #fff; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 14px; text-align: left; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        td { padding: 14px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background: #f8fafc; }
+
+        .logo-box { border: 2px dashed #cbd5e1; padding: 20px; border-radius: 8px; text-align: center; background: #f8fafc; cursor: pointer; position: relative; }
+        .logo-box input { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor: pointer; }
+        .logo-preview { max-height: 80px; max-width: 200px; margin-top: 10px; display: none; object-fit: contain; }
+
+        /* --- NOTIFICATION SYSTEM --- */
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 6px; padding: 16px; position: fixed; z-index: 100; right: 30px; bottom: 30px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; transition: opacity 0.3s, bottom 0.3s; }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+
+        /* --- PDF PRINT LAYOUT --- */
+        .pdf-wrapper { background: #52525b; padding: 40px; display: flex; justify-content: center; border-radius: var(--radius); }
+        .pdf-page { background: #fff; width: 100%; max-width: 850px; min-height: 1100px; padding: 50px; box-shadow: var(--shadow); position: relative; color: #000; }
+        
+        .pf-header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+        .pf-logo-img { max-height: 70px; max-width: 250px; display: none; object-fit: contain; }
+        .pf-logo-text { font-size: 28px; font-weight: 900; color: #000; text-transform: uppercase; }
+        .pf-title-area { text-align: right; }
+        .pf-doc-type { font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+        
+        .pf-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 40px; font-size: 14px; }
+        .pf-meta h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 8px; }
+        .pf-meta p { margin-bottom: 4px; }
+        
+        .pf-table th { background: #000 !important; color: #fff !important; padding: 12px; font-size: 13px; }
+        .pf-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        
+        .pf-summary { display: flex; justify-content: flex-end; margin-top: 20px; }
+        .pf-summary table { width: 300px; }
+        .pf-summary td { padding: 8px 12px; }
+        .pf-total-row td { font-weight: bold; font-size: 16px; border-top: 2px solid #000; }
+        
+        .pf-conditions { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.6; display: none; }
+        .pf-conditions h4 { font-size: 14px; margin-bottom: 8px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            .pdf-page, .pdf-page * { visibility: visible; }
+            .pdf-page { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; padding: 0; min-height: auto; }
+            .pdf-wrapper { background: none; padding: 0; }
+            .sidebar, .topbar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">🪵 DAYIOĞLU <span>ERP</span></div>
+        </div>
+        <div class="menu">
+            <div class="menu-item active" onclick="nav('dashboard', this)">📊 Genel Bakış</div>
+            <div class="menu-item" onclick="nav('config', this)">⚙️ Sistem & Belge Ayarları</div>
+            <div class="menu-item" onclick="nav('products', this)">🛋️ Ürün ve Sipariş Yönetimi</div>
+            <div class="menu-item" onclick="nav('invoice', this)">🖨️ PDF Belge Önizleme</div>
+        </div>
+        <div class="sidebar-footer">
+            Dayıoğlu Pro V2.1 (Stabil)<br>Veriler tarayıcıya kaydedilir.
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <header class="topbar">
+            <h1 class="page-title" id="page-title">Genel Bakış</h1>
+            <div class="user-profile">
+                <span>Yönetici Paneli</span>
+                <div class="avatar">DM</div>
+            </div>
+        </header>
+
+        <section class="content">
+            
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="view active">
+                <div class="grid-3">
+                    <div class="stat-card">
+                        <div class="stat-title">Toplam Kalem Sayısı</div>
+                        <div class="stat-val" id="dash-count">0</div>
+                    </div>
+                    <div class="stat-card" id="dash-kdv-card">
+                        <div class="stat-title">Hesaplanan KDV</div>
+                        <div class="stat-val" id="dash-kdv">0,00 TL</div>
+                    </div>
+                    <div class="stat-card" style="border-left-color: var(--success);">
+                        <div class="stat-title">Genel Toplam Tutar</div>
+                        <div class="stat-val" id="dash-grand" style="color: var(--success);">0,00 TL</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Sistem Durumu</div>
+                        <button class="btn btn-danger" onclick="resetSystem()">⚠️ Tüm Sistemi Sıfırla</button>
+                    </div>
+                    <p style="color: var(--text-muted); line-height: 1.6;">
+                        <strong>Dayıoğlu Profesyonel Yönetim Paneline Hoş Geldiniz.</strong><br>
+                        Sistem hatalardan arındırılmış ve stabilize edilmiştir. Eklediğiniz müşteri, logo ve fiyat bilgileri otomatik olarak kaydedilir. Sorunsuz bir şekilde teklif veya proforma fatura çıktısı alabilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <!-- CONFIGURATION -->
+            <div id="view-config" class="view">
+                <div class="card">
+                    <div class="card-header"><div class="card-title">1. Kurumsal Ayarlar</div></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Sistem Logosu (Opsiyonel)</label>
+                            <div class="logo-box">
+                                <span style="font-weight:bold; color:var(--accent)">Resim Seçin (Max 2MB)</span>
+                                <input type="file" accept="image/*" onchange="uploadLogo(this)">
+                                <img id="ui-logo-preview" class="logo-preview">
+                            </div>
+                            <button class="btn btn-danger" style="margin-top:8px; display:none;" id="btn-remove-logo" onclick="removeLogo()">Logoyu Kaldır</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Firma İsmi (Logo yoksa PDF'te yazar)</label>
+                            <input type="text" id="cfg-company" oninput="saveConfig()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><div class="card-title">2. Belge ve Müşteri Tanımları</div></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label style="color: var(--accent);">Belge Türü (Örn: TEKLİF, PROFORMA)</label>
+                            <input type="text" id="cfg-doc-title" oninput="saveConfig()">
+                        </div>
+                        <div class="form-group">
+                            <label>KDV Oranı</label>
+                            <select id="cfg-kdv-rate" onchange="saveConfig()">
+                                <option value="20">%20 KDV</option>
+                                <option value="10">%10 KDV</option>
+                                <option value="1">%1 KDV</option>
+                                <option value="0">KDV Yok (%0)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Belge Numarası</label><input type="text" id="cfg-no" oninput="saveConfig()"></div>
+                        <div class="form-group"><label>Belge Tarihi</label><input type="date" id="cfg-date" oninput="saveConfig()"></div>
+                        <div class="form-group"><label>Müşteri / Firma Adı</label><input type="text" id="cfg-cust-name" oninput="saveConfig()"></div>
+                        <div class="form-group"><label>Yetkili Kişi</label><input type="text" id="cfg-cust-auth" oninput="saveConfig()"></div>
+                        <div class="form-group"><label>Adres / Proje Konumu</label><input type="text" id="cfg-cust-loc" oninput="saveConfig()"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><div class="card-title">3. Özel Şartlar ve Koşullar</div></div>
+                    <div class="form-group">
+                        <label>Buraya yazdıklarınız PDF'in en altında çıkar. Boş bırakırsanız başlık tamamen gizlenir.</label>
+                        <textarea id="cfg-conditions" rows="4" oninput="saveConfig()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCTS -->
+            <div id="view-products" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Ürün ve Sipariş Listesi</div>
+                        <button class="btn btn-success" onclick="addProduct()">＋ Yeni Satır Ekle</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table id="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Ürün/Hizmet Adı</th>
+                                    <th>Teknik Açıklama</th>
+                                    <th style="width: 100px; text-align:center;">Miktar</th>
+                                    <th style="width: 150px;">Birim Fiyat</th>
+                                    <th style="width: 150px; text-align: right;">Toplam</th>
+                                    <th style="width: 80px; text-align: center;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVOICE -->
+            <div id="view-invoice" class="view">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
+                    <button class="btn btn-primary" onclick="window.print()" style="font-size:16px;">🖨️ PDF Olarak Kaydet / Yazdır</button>
+                </div>
+
+                <div class="pdf-wrapper">
+                    <div class="pdf-page">
+                        
+                        <div class="pf-header">
+                            <div>
+                                <img id="pf-logo-img" class="pf-logo-img">
+                                <div id="pf-logo-text" class="pf-logo-text">DAYIOĞLU MOBİLYA</div>
+                            </div>
+                            <div class="pf-title-area">
+                                <div id="pf-doc-type" class="pf-doc-type">PROFORMA FATURA</div>
+                                <div style="font-weight: bold; font-size:16px;" id="pf-no">DM-001</div>
+                            </div>
+                        </div>
+
+                        <div class="pf-meta">
+                            <div>
+                                <h3>Müşteri Bilgileri</h3>
+                                <p><strong id="pf-cust-name" style="font-size:16px; color:#000;">Müşteri Adı</strong></p>
+                                <p>Yetkili: <span id="pf-cust-auth"></span></p>
+                                <p>Adres: <span id="pf-cust-loc"></span></p>
+                            </div>
+                            <div>
+                                <h3>Belge Detayları</h3>
+                                <p>Tarih: <strong id="pf-date"></strong></p>
+                                <p>Para Birimi: <strong>TL (Türk Lirası)</strong></p>
+                            </div>
+                        </div>
+
+                        <table class="pf-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left;">Hizmet / Ürün Tanımı</th>
+                                    <th style="text-align: center; width: 60px;">Miktar</th>
+                                    <th style="text-align: right; width: 120px;">Birim Fiyat</th>
+                                    <th style="text-align: right; width: 140px;">Tutar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pf-tbody"></tbody>
+                        </table>
+
+                        <div class="pf-summary">
+                            <table>
+                                <tr>
+                                    <td>Ara Toplam:</td>
+                                    <td style="text-align: right;" id="pf-sub">0,00 TL</td>
+                                </tr>
+                                <tr id="pf-kdv-row">
+                                    <td id="pf-kdv-label">KDV:</td>
+                                    <td style="text-align: right;" id="pf-kdv">0,00 TL</td>
+                                </tr>
+                                <tr class="pf-total-row">
+                                    <td>GENEL TOPLAM:</td>
+                                    <td style="text-align: right;" id="pf-grand">0,00 TL</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="pf-conditions" id="pf-conditions-block">
+                            <h4>Şartlar ve Koşullar</h4>
+                            <div id="pf-conditions-text" style="white-space: pre-wrap;"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <div id="toast">İşlem Başarılı!</div>
+
+    <script>
+        // --- DATA MANAGEMENT ---
+        let appData = {
+            config: {
+                company: "DAYIOĞLU MOBİLYA",
+                docTitle: "PROFORMA FATURA",
+                kdvRate: 20,
+                no: "DM-2026-100",
+                date: "2026-06-09",
+                custName: "Örnek Müşteri",
+                custAuth: "Ahmet Yılmaz",
+                custLoc: "İstanbul",
+                conditions: "1. Peşinat %40 alınır.\n2. Teslimat 30 iş günüdür."
+            },
+            logo: null,
+            items: [
+                { id: 1, title: "Mutfak Dolabı Sistemi", desc: "MDF Lam Gövde", qty: 1, price: 45000 }
+            ]
+        };
+
+        function init() {
+            try {
+                const saved = localStorage.getItem('dayiogluERP_Data_v2');
+                if(saved) {
+                    appData = JSON.parse(saved);
+                }
+            } catch(e) {
+                console.error("Local storage load error", e);
+            }
+            
+            // Load Config into UI
+            document.getElementById('cfg-company').value = appData.config.company || "";
+            document.getElementById('cfg-doc-title').value = appData.config.docTitle || "";
+            document.getElementById('cfg-kdv-rate').value = appData.config.kdvRate || "0";
+            document.getElementById('cfg-no').value = appData.config.no || "";
+            document.getElementById('cfg-date').value = appData.config.date || "";
+            document.getElementById('cfg-cust-name').value = appData.config.custName || "";
+            document.getElementById('cfg-cust-auth').value = appData.config.custAuth || "";
+            document.getElementById('cfg-cust-loc').value = appData.config.custLoc || "";
+            document.getElementById('cfg-conditions').value = appData.config.conditions || "";
+
+            if(appData.logo) {
+                showLogo(appData.logo);
+            }
+
+            renderItems();
+            updateInvoiceView();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('dayiogluERP_Data_v2', JSON.stringify(appData));
+                updateInvoiceView();
+            } catch (e) {
+                console.error(e);
+                alert("Kayıt Hatası! (Eklediğiniz fotoğraf çok büyük olabilir, lütfen resmi küçültün veya kaldırın).");
+                appData.logo = null;
+                removeLogo();
+            }
+        }
+
+        function saveConfig() {
+            appData.config.company = document.getElementById('cfg-company').value;
+            appData.config.docTitle = document.getElementById('cfg-doc-title').value;
+            appData.config.kdvRate = parseInt(document.getElementById('cfg-kdv-rate').value) || 0;
+            appData.config.no = document.getElementById('cfg-no').value;
+            appData.config.date = document.getElementById('cfg-date').value;
+            appData.config.custName = document.getElementById('cfg-cust-name').value;
+            appData.config.custAuth = document.getElementById('cfg-cust-auth').value;
+            appData.config.custLoc = document.getElementById('cfg-cust-loc').value;
+            appData.config.conditions = document.getElementById('cfg-conditions').value;
+            saveData();
+            showToast("Ayarlar Kaydedildi");
+        }
+
+        // --- LOGO HANDLING ---
+        function uploadLogo(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if(file.size > 2 * 1024 * 1024) {
+                    alert("Dosya boyutu çok büyük! Lütfen 2MB'den küçük bir logo seçin.");
+                    input.value = "";
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    appData.logo = e.target.result;
+                    showLogo(appData.logo);
+                    saveData();
+                    showToast("Logo Yüklendi");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showLogo(src) {
+            const uiPreview = document.getElementById('ui-logo-preview');
+            uiPreview.src = src;
+            uiPreview.style.display = 'block';
+            document.getElementById('btn-remove-logo').style.display = 'inline-block';
+        }
+
+        function removeLogo() {
+            appData.logo = null;
+            document.getElementById('ui-logo-preview').style.display = 'none';
+            document.getElementById('btn-remove-logo').style.display = 'none';
+            document.getElementById('ui-logo-preview').src = "";
+            saveData();
+            showToast("Logo Kaldırıldı");
+        }
+
+        // --- ITEMS CRUD ---
+        function renderItems() {
+            const tbody = document.getElementById('products-tbody');
+            tbody.innerHTML = '';
+            
+            appData.items.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                const total = (item.qty || 0) * (item.price || 0);
+                tr.innerHTML = `
+                    <td><input type="text" value="${item.title}" onchange="updateItem(${index}, 'title', this.value)"></td>
+                    <td><input type="text" value="${item.desc}" onchange="updateItem(${index}, 'desc', this.value)"></td>
+                    <td><input type="number" value="${item.qty}" min="1" style="text-align:center;" onchange="updateItem(${index}, 'qty', this.value)"></td>
+                    <td><input type="number" value="${item.price}" min="0" onchange="updateItem(${index}, 'price', this.value)"></td>
+                    <td style="text-align:right; font-weight:bold; vertical-align: middle;">${total.toLocaleString('tr-TR')} TL</td>
+                    <td style="text-align:center; vertical-align: middle;"><button class="btn btn-danger" onclick="deleteItem(${index})">Sil</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addProduct() {
+            appData.items.push({ id: Date.now(), title: "Yeni Ürün", desc: "", qty: 1, price: 0 });
+            renderItems();
+            saveData();
+            showToast("Yeni Satır Eklendi");
+        }
+
+        function updateItem(index, field, value) {
+            if(field === 'qty' || field === 'price') value = parseFloat(value) || 0;
+            appData.items[index][field] = value;
+            renderItems();
+            saveData();
+        }
+
+        function deleteItem(index) {
+            appData.items.splice(index, 1);
+            renderItems();
+            saveData();
+            showToast("Ürün Silindi");
+        }
+
+        // --- INVOICE RENDER & CALCULATIONS ---
+        function updateInvoiceView() {
+            let subtotal = 0;
+            const pfTbody = document.getElementById('pf-tbody');
+            pfTbody.innerHTML = '';
+
+            appData.items.forEach(item => {
+                const lineTotal = (item.qty || 0) * (item.price || 0);
+                subtotal += lineTotal;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.title}</strong><br><small style="color:#475569;">${item.desc}</small></td>
+                    <td style="text-align:center;">${item.qty}</td>
+                    <td style="text-align:right;">${item.price.toLocaleString('tr-TR', {minimumFractionDigits:2})} TL</td>
+                    <td style="text-align:right; font-weight:bold;">${lineTotal.toLocaleString('tr-TR', {minimumFractionDigits:2})} TL</td>
+                `;
+                pfTbody.appendChild(tr);
+            });
+
+            const kdv = subtotal * (appData.config.kdvRate / 100);
+            const grand = subtotal + kdv;
+
+            const strSub = subtotal.toLocaleString('tr-TR', {minimumFractionDigits:2}) + " TL";
+            const strKdv = kdv.toLocaleString('tr-TR', {minimumFractionDigits:2}) + " TL";
+            const strGrand = grand.toLocaleString('tr-TR', {minimumFractionDigits:2}) + " TL";
+
+            // Dashboard
+            document.getElementById('dash-count').innerText = appData.items.length;
+            document.getElementById('dash-kdv').innerText = strKdv;
+            document.getElementById('dash-grand').innerText = strGrand;
+            document.getElementById('dash-kdv-card').style.display = appData.config.kdvRate === 0 ? 'none' : 'block';
+
+            // PDF
+            document.getElementById('pf-sub').innerText = strSub;
+            document.getElementById('pf-kdv').innerText = strKdv;
+            document.getElementById('pf-grand').innerText = strGrand;
+            
+            const pfKdvRow = document.getElementById('pf-kdv-row');
+            if(appData.config.kdvRate === 0) {
+                pfKdvRow.style.display = 'none';
+            } else {
+                pfKdvRow.style.display = 'table-row';
+                document.getElementById('pf-kdv-label').innerText = `KDV (%${appData.config.kdvRate}):`;
+            }
+
+            if(appData.logo) {
+                document.getElementById('pf-logo-img').src = appData.logo;
+                document.getElementById('pf-logo-img').style.display = 'block';
+                document.getElementById('pf-logo-text').style.display = 'none';
+            } else {
+                document.getElementById('pf-logo-img').style.display = 'none';
+                document.getElementById('pf-logo-text').style.display = 'block';
+                document.getElementById('pf-logo-text').innerText = appData.config.company || "";
+            }
+
+            document.getElementById('pf-doc-type').innerText = appData.config.docTitle || "";
+            document.getElementById('pf-no').innerText = appData.config.no || "";
+            document.getElementById('pf-cust-name').innerText = appData.config.custName || "";
+            document.getElementById('pf-cust-auth').innerText = appData.config.custAuth || "";
+            document.getElementById('pf-cust-loc').innerText = appData.config.custLoc || "";
+            
+            const dateObj = new Date(appData.config.date);
+            document.getElementById('pf-date').innerText = isNaN(dateObj) ? "" : dateObj.toLocaleDateString('tr-TR');
+
+            const condBlock = document.getElementById('pf-conditions-block');
+            const condText = (appData.config.conditions || "").trim();
+            if(condText === "") {
+                condBlock.style.display = 'none';
+            } else {
+                condBlock.style.display = 'block';
+                document.getElementById('pf-conditions-text').innerText = condText;
+            }
+        }
+
+        // --- UTILS ---
+        function nav(viewId, element) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            
+            document.getElementById('view-' + viewId).classList.add('active');
+            if(element) {
+                element.classList.add('active');
+            } else {
+                document.querySelector(`[onclick="nav('${viewId}', this)"]`).classList.add('active');
+            }
+
+            const titles = {
+                'dashboard': 'Genel Bakış',
+                'config': 'Sistem ve Belge Ayarları',
+                'products': 'Ürün ve Sipariş Yönetimi',
+                'invoice': 'PDF Belge Önizleme'
+            };
+            document.getElementById('page-title').innerText = titles[viewId];
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = "show";
+            setTimeout(() => { t.className = t.className.replace("show", ""); }, 2500);
+        }
+
+        function resetSystem() {
+            if(confirm("Tüm kayıtlı veriler (müşteri, ürünler, logolar) kalıcı olarak silinecek. Emin misiniz?")) {
+                localStorage.removeItem('dayiogluERP_Data_v2');
+                location.reload();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
